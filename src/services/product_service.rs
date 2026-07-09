@@ -1,15 +1,15 @@
 use sqlx::MySqlPool;
 
-// use uuid::Uuid;
+use uuid::Uuid;
 
 use crate::models::product::{
-    // CreateProduct,
+    CreateProduct,
     Product,
 };
 
 use crate::repositories::product_repository::{
     find_all_products,
-    // insert_product,
+    insert_product,
 };
 
 pub async fn get_products_service(
@@ -19,23 +19,24 @@ pub async fn get_products_service(
     find_all_products(db).await
 }
 
-// pub async fn create_product_service(
-//     db: &MySqlPool,
-//     body: CreateProduct,
-// ) -> Result<Product, sqlx::Error> {
 
-//     let product = Product {
 
-//         id: Uuid::new_v4().to_string(),
 
-//         name: body.name,
+pub async fn create_product_service(
+    db: &MySqlPool,
+    body: CreateProduct,
+) -> Result<Product, sqlx::Error> {
 
-//         price: body.price,
+    let product = Product {
 
-//         brand_id: body.brand_id,
-//     };
+        id: Uuid::new_v4().to_string(),
+        product_name: body.product_name,
 
-//     insert_product(db, &product).await?;
+        product_price: body.product_price,
 
-//     Ok(product)
-// }
+    };
+
+    insert_product(db, &product).await?;
+
+    Ok(product)
+}

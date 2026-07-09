@@ -10,6 +10,14 @@ mod handlers {
     pub mod product_handler;
 }
 
+mod middleware {
+    pub mod role_middleware;
+}
+
+mod auth {
+    pub mod role_auth;
+}
+
 mod repositories {
     pub mod product_repository;
 }

@@ -13,26 +13,24 @@ pub async fn find_all_products(
     .await
 }
 
-// pub async fn insert_product(
-//     db: &MySqlPool,
-//     product: &Product,
-// ) -> Result<(), sqlx::Error> {
+pub async fn insert_product(
+    db: &MySqlPool,
+    product: &Product,
+) -> Result<(), sqlx::Error> {
 
-//     sqlx::query(
-//         "INSERT INTO products(
-//             id,
-//             name,
-//             price,
-//             brand_id
-//          )
-//          VALUES(?,?,?,?)"
-//     )
-//     .bind(&product.id)
-//     .bind(&product.name)
-//     .bind(product.price)
-//     .bind(&product.brand_id)
-//     .execute(db)
-//     .await?;
+    sqlx::query(
+        "INSERT INTO products(
+            id,
+            product_name,
+            product_price
+         )
+         VALUES(?,?,?)"
+    )
+    .bind(&product.id)
+    .bind(&product.product_name)
+    .bind(product.product_price)
+    .execute(db)
+    .await?;
 
-//     Ok(())
-// }
+    Ok(())
+}
