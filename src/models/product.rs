@@ -1,3 +1,10 @@
+// CREATE TABLE products (
+//     id VARCHAR(36) PRIMARY KEY,
+//     product_name VARCHAR(255) NOT NULL,
+//     product_price DOUBLE NOT NULL
+// );
+
+
 use serde::{
     Deserialize,
     Serialize,
@@ -17,6 +24,7 @@ pub struct Product {
     pub product_name: String,
 
     pub product_price: f64,
+    pub image_price: Option<String>,
 
    
 }
@@ -28,6 +36,7 @@ pub struct CreateProduct {
     pub product_name: String,
 
     pub product_price: f64,
+    pub image_price: Option<String>,
 
 
 }

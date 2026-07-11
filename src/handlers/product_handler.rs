@@ -21,6 +21,7 @@ use crate::models::product::{Product,CreateProduct};
 use crate::services::product_service::{
     create_product_service,
     get_products_service,
+    get_product_by_id_service
 };
 
 
@@ -77,10 +78,21 @@ pub async fn login() -> HttpResponse {
 
 
 
-pub async fn create_product() -> HttpResponse {
-    HttpResponse::Ok().body("GET profile")
+
+
+
+// pub async fn get_product_by_id() -> HttpResponse {
+//     HttpResponse::Ok().body("get_product_by_id 0")
+// }
+
+pub async fn create_product_0() -> HttpResponse {
+    HttpResponse::Ok().body("GET profile ooooo")
 }
 
+
+pub async fn create_product_01() -> HttpResponse {
+    HttpResponse::Ok().body("GET profile ooooo1")
+}
 
 
 pub async fn create_product1() -> HttpResponse {
@@ -88,139 +100,175 @@ pub async fn create_product1() -> HttpResponse {
 }
 
 
+pub async fn get_product_by_id(
+    pool: web::Data<MySqlPool>,
+    id: web::Path<String>,
+) -> impl Responder {
 
-// pub async fn create_product(
-//     pool: web::Data<MySqlPool>,
-//     req: HttpRequest,
-//     mut payload: Payload,
-// ) -> impl Responder {
+    match get_product_by_id_service(
+        pool.get_ref(),
+        &id,
+    )
+    .await
+    {
 
-//     let content_type = req
-//         .headers()
-//         .get("content-type")
-//         .and_then(|v| v.to_str().ok())
-//         .unwrap_or("");
+        Ok(Some(product)) => {
 
-//     println!("Content-Type = {}", content_type);
+            HttpResponse::Ok().json(product)
 
-//     let mut result = CreateProduct {
-//         product_name: String::new(),
-//         product_price: 0.0,
-//     };
+        }
 
-//     // ================= JSON =================
-//     if content_type.starts_with("application/json") {
+        Ok(None) => {
 
-//         let mut body = web::BytesMut::new();
+            HttpResponse::NotFound()
+                .body("Product not found")
 
-//         while let Some(chunk) = payload.next().await {
-//             if let Ok(c) = chunk {
-//                 body.extend_from_slice(&c);
-//             }
-//         }
+        }
 
-//         let v: serde_json::Value = match serde_json::from_slice(&body) {
-//             Ok(v) => v,
-//             Err(_) => {
-//                 return HttpResponse::BadRequest().body("Invalid JSON");
-//             }
-//         };
+        Err(err) => {
 
-//         result.product_name = v["product_name"]
-//             .as_str()
-//             .unwrap_or("")
-//             .to_string();
+            HttpResponse::InternalServerError()
+                .body(err.to_string())
 
-//         result.product_price = v["product_price"]
-//             .as_f64()
-//             .unwrap_or(0.0);
-//     }
+        }
+    }
+}
 
-//     // ================= FORM =================
-//     else if content_type.starts_with("application/x-www-form-urlencoded") {
 
-//         let mut body = web::BytesMut::new();
 
-//         while let Some(chunk) = payload.next().await {
-//             if let Ok(c) = chunk {
-//                 body.extend_from_slice(&c);
-//             }
-//         }
+pub async fn create_product(
+    pool: web::Data<MySqlPool>,
+    req: HttpRequest,
+    mut payload: Payload,
+) -> impl Responder {
 
-//         let v: serde_json::Value = match serde_urlencoded::from_bytes(&body) {
-//             Ok(v) => v,
-//             Err(_) => {
-//                 return HttpResponse::BadRequest().body("Invalid Form");
-//             }
-//         };
+    let content_type = req
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
 
-//         result.product_name = v["product_name"]
-//             .as_str()
-//             .unwrap_or("")
-//             .to_string();
+    println!("Content-Type = {}", content_type);
 
-//         result.product_price = v["product_price"]
-//             .as_str()
-//             .unwrap_or("0")
-//             .parse::<f64>()
-//             .unwrap_or(0.0);
-//     }
+    let mut result = CreateProduct {
+        product_name: String::new(),
+        product_price: 0.0,
+         image_price: Some("uploads/default.png".to_string()),
+    };
 
-//     // ================= MULTIPART =================
-//     else if content_type.starts_with("multipart/form-data") {
+    // ================= JSON =================
+    if content_type.starts_with("application/json") {
 
-//         let mut multipart = Multipart::new(req.headers(), payload);
+        let mut body = web::BytesMut::new();
 
-//         while let Some(item) = multipart.next().await {
+        while let Some(chunk) = payload.next().await {
+            if let Ok(c) = chunk {
+                body.extend_from_slice(&c);
+            }
+        }
 
-//             let mut field = match item {
-//                 Ok(f) => f,
-//                 Err(_) => continue,
-//             };
+        let v: serde_json::Value = match serde_json::from_slice(&body) {
+            Ok(v) => v,
+            Err(_) => {
+                return HttpResponse::BadRequest().body("Invalid JSON");
+            }
+        };
 
-//             let name = field
-//                 .name()
-//                 .to_string();
+        result.product_name = v["product_name"]
+            .as_str()
+            .unwrap_or("")
+            .to_string();
 
-//             let mut data = Vec::new();
+        result.product_price = v["product_price"]
+            .as_f64()
+            .unwrap_or(0.0);
+    }
 
-//             while let Some(chunk) = field.next().await {
-//                 if let Ok(c) = chunk {
-//                     data.extend_from_slice(&c);
-//                 }
-//             }
+    // ================= FORM =================
+    else if content_type.starts_with("application/x-www-form-urlencoded") {
 
-//             let value = String::from_utf8_lossy(&data).to_string();
+        let mut body = web::BytesMut::new();
 
-//             match name.as_str() {
-//                 "product_name" => {
-//                     result.product_name = value;
-//                 }
+        while let Some(chunk) = payload.next().await {
+            if let Ok(c) = chunk {
+                body.extend_from_slice(&c);
+            }
+        }
 
-//                 "product_price" => {
-//                     result.product_price =
-//                         value.parse::<f64>().unwrap_or(0.0);
-//                 }
+        let v: serde_json::Value = match serde_urlencoded::from_bytes(&body) {
+            Ok(v) => v,
+            Err(_) => {
+                return HttpResponse::BadRequest().body("Invalid Form");
+            }
+        };
 
-//                 _ => {}
-//             }
-//         }
-//     }
+        result.product_name = v["product_name"]
+            .as_str()
+            .unwrap_or("")
+            .to_string();
 
-//     else {
-//         return HttpResponse::BadRequest()
-//             .body("Unsupported Content-Type");
-//     }
+        result.product_price = v["product_price"]
+            .as_str()
+            .unwrap_or("0")
+            .parse::<f64>()
+            .unwrap_or(0.0);
+    }
 
-//     // ================= SAVE DATABASE =================
-//     match create_product_service(pool.get_ref(), result).await {
+    // ================= MULTIPART =================
+    else if content_type.starts_with("multipart/form-data") {
 
-//         Ok(product) => HttpResponse::Ok().json(product),
+        let mut multipart = Multipart::new(req.headers(), payload);
 
-//         Err(err) => HttpResponse::InternalServerError()
-//             .body(err.to_string()),
-//     }
-// }
+        while let Some(item) = multipart.next().await {
+
+            let mut field = match item {
+                Ok(f) => f,
+                Err(_) => continue,
+            };
+
+            let name = field
+                .name()
+                .to_string();
+
+            let mut data = Vec::new();
+
+            while let Some(chunk) = field.next().await {
+                if let Ok(c) = chunk {
+                    data.extend_from_slice(&c);
+                }
+            }
+
+            let value = String::from_utf8_lossy(&data).to_string();
+
+            match name.as_str() {
+                "product_name" => {
+                    result.product_name = value;
+                }
+
+                "product_price" => {
+                    result.product_price =
+                        value.parse::<f64>().unwrap_or(0.0);
+                }
+
+                _ => {}
+            }
+        }
+    }
+
+    else {
+        return HttpResponse::BadRequest()
+            .body("Unsupported Content-Type");
+    }
+
+    // ================= SAVE DATABASE =================
+    match create_product_service(pool.get_ref(), result).await {
+
+        Ok(product) => HttpResponse::Ok().json(product),
+
+        Err(err) => HttpResponse::InternalServerError()
+            .body(err.to_string()),
+    }
+}
 
 
 

@@ -1,66 +1,203 @@
-
 use actix_web::{web, HttpResponse};
+
 use crate::handlers::product_handler::*;
+
 use crate::middleware::role_middleware::JwtMiddleware;
 
+
+
 pub fn product_routes(cfg: &mut web::ServiceConfig) {
+
     cfg
-        // HOME
-        .service(
-            web::resource("/")
-                .route(web::get().to(|| async {
-                    println!("HOME");
-                    HttpResponse::Ok().body("WELCOME HOME")
-                })),
-        )
 
-        // LOGIN (public)
-        .route("/login", web::get().to(login))
-  
+    // ==========================
+    // PUBLIC ROUTE
+    // ==========================
 
-        .service(
-            web::scope("/ok")
-                .wrap(JwtMiddleware)
-                .route("/{id}", web::get().to(create_product1))
-        )
-
-
-
-        .service(
-        web::scope("")
-            .wrap(JwtMiddleware)
-            .route("/{id}", web::get().to(create_product))
+    .route(
+        "/login",
+        web::post().to(login)
     )
 
-        // /ok/1
+
+    // ==========================
+    // JWT PROTECTED ROUTES
+    // ==========================
+
+    .service(
+            web::scope("")
+            .wrap(JwtMiddleware)
+
+
+            // USER
+            .route(
+                "/profile",
+                web::get().to(profile)
+            )
+
+
+            // PRODUCT
+            .route(
+                "/create_product",
+                web::post().to(create_product)
+            )
+
+
+            .route(
+                "/get_products",
+                web::get().to(get_products)
+            )
+
+             .route(
+                "/product/{id}",
+                web::get().to(get_product_by_id)
+            )
+
+
+            .route(
+                "/op/{id}",
+                web::get().to(create_product_0)
+            )
+
+            .route("/{id:\\d+}", web::get().to(get_product_by_id))
+
+            
+
+            
+            // .route(
+            //     "/{id}",
+            //     web::get().to(create_product1)
+            // )
+
+
+//             .service(
+//     web::scope("")
+//         .route("/{id}", web::get().to(get_product_by_id))
+// )
+      
+
+    // ADMIN
+    .service(
+         
+        web::scope("/admin")
+            .wrap(JwtMiddleware)
+            .route(
+                "",
+                web::get().to(admin)
+            )
+             .route(
+                "/op/{id}",
+                web::get().to(create_product_01)
+            )
+    )
+
+
+    // EDITOR
+    .service(
+        web::scope("/editor")
+            .route(
+                "",
+                web::get().to(editor)
+            )
+    )
+
+
+            // PRODUCT ID
+            // .service(
+            //     web::scope("/product")
+            //         .route(
+            //             "/{id}",
+            //             web::get().to(get_product_by_id)
+            //         )
+            // )
+    )
+
+
+    // ==========================
+    // 404
+    // ==========================
+
+    .default_service(
+        web::route()
+            .to(|| async {
+
+                HttpResponse::NotFound()
+                    .json(
+                        serde_json::json!({
+                            "success": false,
+                            "message": "404 - Not Found"
+                        })
+                    )
+
+            })
+    );
+
+}
+
+
+
+// use actix_web::{web, HttpResponse};
+// use crate::handlers::product_handler::*;
+// use crate::middleware::role_middleware::JwtMiddleware;
+
+// pub fn product_routes(cfg: &mut web::ServiceConfig) {
+//     cfg
+//         // HOME
+//         .service(
+//             web::resource("/")
+//                 .route(web::get().to(|| async {
+//                     println!("HOME");
+//                     HttpResponse::Ok().body("WELCOME HOME")
+//                 })),
+//         )
+
+//         // LOGIN (public)
+//         .route("/login", web::get().to(login))
+  
+
+
+//         // /ok/1
        
 
+//         // PROTECTED ROUTES
+//         .service(
+//             web::scope("")
+//                 .wrap(JwtMiddleware)
+//                 .route("/create_product", web::post().to(create_product))
+//                 .route("/get_products", web::get().to(get_products))
+//                 .route("/profile", web::get().to(profile))
+//                 .route("/admin", web::get().to(admin))
+//                 .route("/editor", web::get().to(editor)),
+//         )
 
-     
 
 
-        // PROTECTED ROUTES
-        .service(
-            web::scope("")
-                .wrap(JwtMiddleware)
-                // .route("/create_product", web::post().to(create_product))
-                .route("/get_products", web::get().to(get_products))
-                .route("/profile", web::get().to(profile))
-                .route("/admin", web::get().to(admin))
-                .route("/editor", web::get().to(editor)),
-        )
+        
+//         .service(
+//             web::scope("/ok")
+//                 .wrap(JwtMiddleware)
+//                 .route("/{id}", web::get().to(create_product1))
+//         )
+
+
+
+//         .service(
+//         web::scope("")
+//             .wrap(JwtMiddleware)
+//             .route("/{id}", web::get().to(create_product_0))
+//     )
 
 
       
 
    
 
-        .default_service(
-        web::route().to(|| async {
-            HttpResponse::NotFound().body("404 - Not Found")
-        }),
-        );
-}
+//         .default_service(
+//         web::route().to(|| async {
+//             HttpResponse::NotFound().body("404 - Not Found")
+//         }),
+//         );
+// }
 
 
 

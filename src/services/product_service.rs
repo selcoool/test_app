@@ -10,6 +10,7 @@ use crate::models::product::{
 use crate::repositories::product_repository::{
     find_all_products,
     insert_product,
+    find_product_by_id
 };
 
 pub async fn get_products_service(
@@ -20,6 +21,15 @@ pub async fn get_products_service(
 }
 
 
+
+
+pub async fn get_product_by_id_service(
+    db: &MySqlPool,
+    id: &str,
+) -> Result<Option<Product>, sqlx::Error> {
+
+    find_product_by_id(db, id).await
+}
 
 
 pub async fn create_product_service(
@@ -33,6 +43,7 @@ pub async fn create_product_service(
         product_name: body.product_name,
 
         product_price: body.product_price,
+         image_price: Some("uploads/default.png".to_string()),
 
     };
 
